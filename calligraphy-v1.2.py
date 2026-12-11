@@ -363,13 +363,6 @@ html_template = """<!DOCTYPE html>
       display: inline-block;
       padding-bottom: 4px;
     }
-    .tagline {
-      margin-top: 14px;
-      font-size: clamp(1rem, 2.2vw, 1.2rem);
-      color: #cbd5e1;
-      font-weight: 500;
-      line-height: 1.5;
-    }
     .studio {
       max-width: 1240px;
       margin: 0 auto;
@@ -491,7 +484,6 @@ html_template = """<!DOCTYPE html>
 <body>
   <header class="hero">
     <div class="tech-brand">BHATTI'S CALLIGRAPHY</div>
-    <p class="tagline">your brand is our priority unlock more than 10000 designs and logos for your brand for free.</p>
   </header>
 
   <main class="studio">
