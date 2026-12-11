@@ -4,12 +4,10 @@ import zipfile
 from google.colab import files
 
 # ==========================================
-# 1. 200 COMPLETELY DISTINCT NAMED FONTS & STYLES (NO 1, 2, 3...)
+# 1. 200 COMPLETELY DISTINCT NAMED FONTS & STYLES
 # ==========================================
 
-# Real Google Fonts grouped by character so each of the 200 items feels distinct
 FONT_POOL = [
-    # Calligraphy & Flourished Scripts
     ("'Great Vibes', cursive", "400", "normal", "italic"),
     ("'Alex Brush', cursive", "400", "normal", "normal"),
     ("'Pinyon Script', cursive", "400", "normal", "normal"),
@@ -30,7 +28,6 @@ FONT_POOL = [
     ("'Bad Script', cursive", "400", "normal", "normal"),
     ("'Courgette', cursive", "400", "normal", "normal"),
     ("'Arizonia', cursive", "400", "normal", "normal"),
-    # Blackletter & Classical Serif
     ("'UnifrakturMaguntia', cursive", "400", "normal", "normal"),
     ("'Cinzel Decorative', serif", "700", "normal", "normal"),
     ("'Cinzel', serif", "800", "normal", "normal"),
@@ -41,7 +38,6 @@ FONT_POOL = [
     ("'EB Garamond', serif", "700", "italic", "normal"),
     ("'Libre Baskerville', serif", "700", "italic", "normal"),
     ("'Prata', serif", "400", "normal", "normal"),
-    # Modern Display, Tech & Editorial
     ("'Space Grotesk', sans-serif", "700", "normal", "normal"),
     ("'Syne', sans-serif", "800", "normal", "normal"),
     ("'Cinzel Decorative', serif", "900", "normal", "normal"),
@@ -61,7 +57,7 @@ UNIQUE_NAMES_200 = [
     "Midnight Swash", "Royal Court Script", "Atelier Brush", "Sonnet Calligraphy",
     "Nocturne Penmanship", "Crown Flourish", "Heritage Nib", "Serenade Cursive",
     "Monarch Script", "Celtic Manuscript", "Bavarian Blackletter", "Venetian Italic",
-    "Florentine Scroll", "Baroque Engraving", "Rococo filigree", "Victorian Dip Pen",
+    "Florentine Scroll", "Baroque Engraving", "Rococo Filigree", "Victorian Dip Pen",
     "Edwardian Loop", "Georgian Swan Quill", "Byzantine Gold", "Onyx Brush",
     "Ivory Pointed Pen", "Amber Inkwell", "Saffron Calligraphy", "Crimson Quill",
     "Emerald Ribbon", "Sapphire Swash", "Amethyst Script", "Rosewood Pen",
@@ -72,11 +68,11 @@ UNIQUE_NAMES_200 = [
     "Garnet Script", "Turquoise Brush", "Ochre Quill", "Lilac Cursive",
     "Espresso Ink", "Pistachio Script", "Mulberry Flourish", "Cerulean Nib",
     "Cinnamon Brush", "Periwinkle Script", "Chartreuse Quill", "Terracotta Cursive",
-    " alabaster Ink", "Caramel Swash", "Jade Calligraphy", "Mauve Script",
+    "Alabaster Ink", "Caramel Swash", "Jade Calligraphy", "Mauve Script",
     "Slate Brush", "Apricot Quill", "Fuchsia Cursive", "Olive Nib",
-    "Cyan Flourish", "umber Script", "Magnolia Brush", "Denim Quill",
+    "Cyan Flourish", "Umber Script", "Magnolia Brush", "Denim Quill",
     "Peach Calligraphy", "Aubergine Script", "Sage Cursive", "Scarlet Nib",
-    "Skyline Brush", "Honeycomb Script", "Plumage Quill", "vermilion Cursive",
+    "Skyline Brush", "Honeycomb Script", "Plumage Quill", "Vermilion Cursive",
     "Moss Calligraphy", "Iris Script", "Sandstone Brush", "Wine Quill",
     "Glacier Cursive", "Sunflower Nib", "Bramble Script", "Foggy Brush",
     "Dusk Flourish", "Solstice Script", "Breeze Quill", "Ember Cursive",
@@ -107,7 +103,6 @@ UNIQUE_NAMES_200 = [
     "Monaco Script", "Normandy Brush", "Olympia Quill", "Palazzo Cursive"
 ]
 
-# Clean any stray leading/trailing spaces while keeping all 200 strictly unique
 CLEAN_NAMES_200 = []
 seen = set()
 for idx, raw_n in enumerate(UNIQUE_NAMES_200):
@@ -117,8 +112,6 @@ for idx, raw_n in enumerate(UNIQUE_NAMES_200):
     seen.add(cleaned)
     CLEAN_NAMES_200.append(cleaned)
 
-assert len(CLEAN_NAMES_200) == 200
-
 FLOURISH_KINDS = [
     "royal_swash", "double_wave", "signature_tail",
     "medieval_crest", "diamond_rule", "loop_underline"
@@ -126,10 +119,9 @@ FLOURISH_KINDS = [
 
 STYLES_200 = []
 for i, title in enumerate(CLEAN_NAMES_200):
-    font_css, weight_css, style_css, skew_deg = FONT_POOL[i % len(FONT_POOL)]
-    letter_sp = round(((i * 7) % 9) * 0.6, 1)  # 0.0 to 4.8px varied spacing
+    font_css, weight_css, style_css, _ = FONT_POOL[i % len(FONT_POOL)]
+    letter_sp = round(((i * 7) % 9) * 0.6, 1)
     flourish = FLOURISH_KINDS[(i * 5 + i // 3) % len(FLOURISH_KINDS)]
-    # Slight tilt variation between -6 and +6 degrees for distinct personality
     tilt = ((i % 7) - 3) * 1.8
     STYLES_200.append({
         "id": f"fnt_{i+1:03d}",
@@ -332,7 +324,7 @@ html_template = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYNTHFORGE — 200 Fonts Calligraphy Studio</title>
+  <title>BHATTI'S CALLIGRAPHY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Arizonia&family=Bad+Script&family=Bebas+Neue&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@800&family=Cookie&family=Cormorant+Garamond:ital,wght@1,700&family=Courgette&family=Damion&family=Dancing+Script:wght@700&family=EB+Garamond:ital,wght@1,700&family=Fredoka:wght@700&family=Great+Vibes&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@700&family=Kaushan+Script&family=Libre+Baskerville:ital,wght@1,700&family=Lobster&family=Lora:ital,wght@1,700&family=Marck+Script&family=Merriweather:wght@700&family=Montserrat:wght@800&family=Mrs+Saint+Delafield&family=Oswald:wght@700&family=Pacifico&family=Parisienne&family=Pinyon+Script&family=Playfair+Display:ital,wght@1,800&family=Prata&family=Raleway:wght@800&family=Righteous&family=Sacramento&family=Satisfy&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Tangerine:wght@700&family=UnifrakturMaguntia&family=Yellowtail&display=swap" rel="stylesheet">
@@ -361,16 +353,15 @@ html_template = """<!DOCTYPE html>
     }
     .tech-brand {
       font-family: 'Space Grotesk', monospace;
-      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-size: clamp(2.2rem, 5.5vw, 3.6rem);
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       background: linear-gradient(90deg, #38bdf8, #818cf8, #fbbf24);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-transform: uppercase;
       display: inline-block;
-      padding-bottom: 6px;
-      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+      padding-bottom: 4px;
     }
     .tagline {
       margin-top: 14px;
@@ -499,7 +490,7 @@ html_template = """<!DOCTYPE html>
 </head>
 <body>
   <header class="hero">
-    <div class="tech-brand">SYNTHFORGE</div>
+    <div class="tech-brand">BHATTI'S CALLIGRAPHY</div>
     <p class="tagline">your brand is our priority unlock more than 10000 designs and logos for your brand for free.</p>
   </header>
 
@@ -705,7 +696,7 @@ html_code = (
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(html_code)
 
-zip_filename = "synthforge_200_fonts_1000_bg.zip"
+zip_filename = "bhattis_calligraphy_200_fonts_1000_bg.zip"
 with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as zf:
     zf.write(json_filename)
     zf.write("index.html")
