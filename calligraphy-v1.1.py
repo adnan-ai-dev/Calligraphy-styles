@@ -34,10 +34,9 @@ FLOURISH_TYPES = [
     "medieval_crest", "diamond_rule", "loop_underline"
 ]
 
-# Build 1,020 distinct selectable calligraphy scripts
 CALLIGRAPHY_SCRIPTS = []
 for s_idx in range(1020):
-    base_name, font_css, weight_css, style_css, default_flourish = CORE_SCRIPTS[s_idx % len(CORE_SCRIPTS)]
+    base_name, font_css, weight_css, style_css, _ = CORE_SCRIPTS[s_idx % len(CORE_SCRIPTS)]
     voice = SCRIPT_VOICES[(s_idx // len(CORE_SCRIPTS)) % len(SCRIPT_VOICES)]
     edition = (s_idx // (len(CORE_SCRIPTS) * len(SCRIPT_VOICES))) + 1
     flourish_kind = FLOURISH_TYPES[(s_idx * 3 + s_idx // 12) % len(FLOURISH_TYPES)]
@@ -56,8 +55,6 @@ for s_idx in range(1020):
         "style": style_css,
         "flourish": flourish_kind
     })
-
-assert len(CALLIGRAPHY_SCRIPTS) == 1020
 
 def build_flourish(kind, ink_accent):
     if kind == "royal_swash":
@@ -211,13 +208,17 @@ for idx in range(1000):
     flourish_svg = build_flourish(cal["flourish"], ink_accent)
 
     svg_code = (
-        f'<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">'
-        f'{bg_svg}'
-        f'{flourish_svg}'
-        f'<text x="200" y="150" text-anchor="middle" font-family="{{{{SCRIPT_FONT}}}}}" '
-        f'font-size="{{{{CAL_FONT_SIZE}}}}" font-weight="{{{{SCRIPT_WEIGHT}}}}}" font-style="{{{{SCRIPT_STYLE}}}}}" '
-        f'fill="{ink_main}">{{{{USER_NAME}}}}</text>'
-        f'</svg>'
+        '<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">'
+        + bg_svg
+        + flourish_svg
+        + '<text x="200" y="150" text-anchor="middle" '
+        + 'font-family="{{SCRIPT_FONT}}" '
+        + 'font-size="{{CAL_FONT_SIZE}}" '
+        + 'font-weight="{{SCRIPT_WEIGHT}}" '
+        + 'font-style="{{SCRIPT_STYLE}}" '
+        + f'fill="{ink_main}">'
+        + '{{USER_NAME}}'
+        + '</text></svg>'
     )
 
     catalog.append({
@@ -232,25 +233,14 @@ json_filename = "calligraphy_1000_backgrounds.json"
 with open(json_filename, "w", encoding="utf-8") as f:
     json.dump(catalog, f, separators=(",", ":"))
 
-scripts_meta_json = json.dumps([
-    {
-        "id": s["id"],
-        "name": s["name"],
-        "font": s["font"],
-        "weight": s["weight"],
-        "style": s["style"],
-        "flourish": s["flourish"]
-    }
-    for s in CALLIGRAPHY_SCRIPTS
-], separators=(",", ":"))
-
+scripts_meta_json = json.dumps(CALLIGRAPHY_SCRIPTS, separators=(",", ":"))
 embedded_db_json = json.dumps(catalog, separators=(",", ":"))
 
 # ==========================================
 # 4. BUILD HTML STUDIO WITH ALL 1,020 SELECTABLE SCRIPTS
 # ==========================================
 
-html_code = f"""<!DOCTYPE html>
+html_template = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -260,29 +250,29 @@ html_code = f"""<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@1,700&family=Great+Vibes&family=Inter:wght@400;600;700;800&family=Marck+Script&family=Mrs+Saint+Delafield&family=Parisienne&family=Pinyon+Script&family=Sacramento&family=Space+Grotesk:wght@700&family=Tangerine:wght@700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <style>
-    :root {{
+    :root {
       --bg: #070b14;
       --border: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-    }}
-    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    body {{
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
       font-family: 'Inter', system-ui, sans-serif;
       background: radial-gradient(circle at top right, rgba(56,189,248,0.14), transparent 40%),
                   radial-gradient(circle at bottom left, rgba(245,158,11,0.12), transparent 45%),
                   var(--bg);
       color: var(--text);
       min-height: 100vh;
-    }}
-    .hero {{
+    }
+    .hero {
       text-align: center;
       padding: 48px 20px 28px;
       max-width: 900px;
       margin: 0 auto;
-    }}
-    .tech-brand {{
+    }
+    .tech-brand {
       font-family: 'Space Grotesk', monospace;
       font-size: clamp(2.4rem, 6vw, 4rem);
       font-weight: 800;
@@ -294,20 +284,20 @@ html_code = f"""<!DOCTYPE html>
       display: inline-block;
       padding-bottom: 6px;
       border-bottom: 2px solid rgba(56, 189, 248, 0.35);
-    }}
-    .tagline {{
+    }
+    .tagline {
       margin-top: 14px;
       font-size: clamp(1rem, 2.2vw, 1.2rem);
       color: #cbd5e1;
       font-weight: 500;
       line-height: 1.5;
-    }}
-    .studio {{
+    }
+    .studio {
       max-width: 1240px;
       margin: 0 auto;
       padding: 0 20px 64px;
-    }}
-    .controls {{
+    }
+    .controls {
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -317,16 +307,16 @@ html_code = f"""<!DOCTYPE html>
       gap: 16px;
       align-items: end;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-    }}
-    .field {{ display: flex; flex-direction: column; gap: 7px; }}
-    .field label {{
+    }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
       font-weight: 700;
-    }}
-    input, select {{
+    }
+    input, select {
       background: #070b14;
       color: var(--text);
       border: 1px solid #334155;
@@ -334,9 +324,9 @@ html_code = f"""<!DOCTYPE html>
       padding: 11px 13px;
       font-size: 14px;
       outline: none;
-    }}
-    input:focus, select:focus {{ border-color: var(--accent); }}
-    #createCalBtn {{
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    #createCalBtn {
       background: linear-gradient(135deg, #0284c7, #6366f1);
       color: #ffffff;
       border: none;
@@ -347,9 +337,9 @@ html_code = f"""<!DOCTYPE html>
       cursor: pointer;
       height: 44px;
       transition: transform 0.15s, opacity 0.2s;
-    }}
-    #createCalBtn:hover {{ transform: translateY(-1px); opacity: 0.95; }}
-    .action-bar {{
+    }
+    #createCalBtn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .action-bar {
       margin: 18px 4px 20px;
       display: flex;
       justify-content: space-between;
@@ -358,8 +348,8 @@ html_code = f"""<!DOCTYPE html>
       gap: 12px;
       font-size: 14px;
       color: #93c5fd;
-    }}
-    .load-more-btn {{
+    }
+    .load-more-btn {
       background: #1e293b;
       color: #f8fafc;
       border: 1px solid #334155;
@@ -368,14 +358,14 @@ html_code = f"""<!DOCTYPE html>
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-    }}
-    .load-more-btn:hover {{ background: #334155; }}
-    .grid {{
+    }
+    .load-more-btn:hover { background: #334155; }
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
-    }}
-    .card {{
+    }
+    .card {
       background: #ffffff;
       color: #0f172a;
       border-radius: 16px;
@@ -385,28 +375,28 @@ html_code = f"""<!DOCTYPE html>
       flex-direction: column;
       gap: 10px;
       transition: transform 0.2s ease;
-    }}
-    .card:hover {{ transform: translateY(-4px); }}
-    .art-wrap {{
+    }
+    .card:hover { transform: translateY(-4px); }
+    .art-wrap {
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid #e2e8f0;
-    }}
-    .art-wrap svg {{ display: block; width: 100%; height: 196px; }}
-    .style-caption {{
+    }
+    .art-wrap svg { display: block; width: 100%; height: 196px; }
+    .style-caption {
       font-size: 12px;
       font-weight: 700;
       color: #334155;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }}
-    .dl-row {{
+    }
+    .dl-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-    }}
-    .dl-btn {{
+    }
+    .dl-btn {
       background: #0f172a;
       color: #ffffff;
       border: none;
@@ -416,8 +406,8 @@ html_code = f"""<!DOCTYPE html>
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s;
-    }}
-    .dl-btn:hover {{ background: #2563eb; }}
+    }
+    .dl-btn:hover { background: #2563eb; }
   </style>
 </head>
 <body>
@@ -450,24 +440,24 @@ html_code = f"""<!DOCTYPE html>
   </main>
 
   <script>
-    const CALLIGRAPHY_DB = {embedded_db_json};
-    const SCRIPTS_1020 = {scripts_meta_json};
+    const CALLIGRAPHY_DB = __EMBEDDED_DB__;
+    const SCRIPTS_1020 = __SCRIPTS_1020__;
     let currentOffset = 0;
     const PAGE_SIZE = 48;
 
-    function populateScriptsDropdown() {{
+    function populateScriptsDropdown() {
       const sel = document.getElementById("scriptSelect");
       if (!sel) return;
       sel.innerHTML = `<option value="all">All 1,020 Calligraphy Scripts</option>` +
-        SCRIPTS_1020.map(s => `<option value="${{s.id}}">${{s.name}}</option>`).join("");
-    }}
+        SCRIPTS_1020.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+    }
 
-    function formatDisplayName(raw) {{
+    function formatDisplayName(raw) {
       const clean = (raw || "Adnan Ashiq").trim();
       return clean || "Adnan Ashiq";
-    }}
+    }
 
-    function hydrateCalligraphy(item, nameText, selectedScriptId, fallbackIdx) {{
+    function hydrateCalligraphy(item, nameText, selectedScriptId, fallbackIdx) {
       const chosenScript = selectedScriptId === "all"
         ? (SCRIPTS_1020.find(s => s.id === item.default_script_id) || SCRIPTS_1020[fallbackIdx % SCRIPTS_1020.length])
         : (SCRIPTS_1020.find(s => s.id === selectedScriptId) || SCRIPTS_1020[0]);
@@ -482,16 +472,16 @@ html_code = f"""<!DOCTYPE html>
 
       const finalSize = Math.round(size * baseScale);
       const svgOut = item.svg
-        .replaceAll("{{{{USER_NAME}}}}", nameText)
-        .replaceAll("{{{{SCRIPT_FONT}}}}", chosenScript.font)
-        .replaceAll("{{{{SCRIPT_WEIGHT}}}}", chosenScript.weight)
-        .replaceAll("{{{{SCRIPT_STYLE}}}}", chosenScript.style)
-        .replaceAll("{{{{CAL_FONT_SIZE}}}}", finalSize);
+        .replaceAll("{{USER_NAME}}", nameText)
+        .replaceAll("{{SCRIPT_FONT}}", chosenScript.font)
+        .replaceAll("{{SCRIPT_WEIGHT}}", chosenScript.weight)
+        .replaceAll("{{SCRIPT_STYLE}}", chosenScript.style)
+        .replaceAll("{{CAL_FONT_SIZE}}", finalSize);
 
-      return {{ svgOut, scriptName: chosenScript.name }};
-    }}
+      return { svgOut, scriptName: chosenScript.name };
+    }
 
-    function renderCalligraphy(resetOffset = true) {{
+    function renderCalligraphy(resetOffset = true) {
       if (resetOffset) currentOffset = 0;
 
       const nameVal = formatDisplayName(document.getElementById("userName")?.value);
@@ -502,32 +492,32 @@ html_code = f"""<!DOCTYPE html>
       if (currentOffset >= CALLIGRAPHY_DB.length) currentOffset = 0;
       const slice = CALLIGRAPHY_DB.slice(currentOffset, currentOffset + PAGE_SIZE);
 
-      grid.innerHTML = slice.map((item, idx) => {{
-        const {{ svgOut, scriptName }} = hydrateCalligraphy(item, nameVal, chosenScriptId, currentOffset + idx);
+      grid.innerHTML = slice.map((item, idx) => {
+        const { svgOut, scriptName } = hydrateCalligraphy(item, nameVal, chosenScriptId, currentOffset + idx);
         return `
-          <article class="card" data-card="${{idx}}">
-            <div class="art-wrap">${{svgOut}}</div>
-            <div class="style-caption">${{scriptName}}</div>
+          <article class="card" data-card="${idx}">
+            <div class="art-wrap">${svgOut}</div>
+            <div class="style-caption">${scriptName}</div>
             <div class="dl-row">
-              <button type="button" class="dl-btn" data-idx="${{idx}}" data-fmt="svg">SVG</button>
-              <button type="button" class="dl-btn" data-idx="${{idx}}" data-fmt="png">PNG</button>
-              <button type="button" class="dl-btn" data-idx="${{idx}}" data-fmt="jpg">JPG</button>
-              <button type="button" class="dl-btn" data-idx="${{idx}}" data-fmt="webp">WEBP</button>
+              <button type="button" class="dl-btn" data-idx="${idx}" data-fmt="svg">SVG</button>
+              <button type="button" class="dl-btn" data-idx="${idx}" data-fmt="png">PNG</button>
+              <button type="button" class="dl-btn" data-idx="${idx}" data-fmt="jpg">JPG</button>
+              <button type="button" class="dl-btn" data-idx="${idx}" data-fmt="webp">WEBP</button>
             </div>
           </article>
         `;
-      }}).join("");
+      }).join("");
 
-      if (msg) {{
+      if (msg) {
         const modeLabel = chosenScriptId === "all"
           ? "1,020 calligraphy scripts"
           : (SCRIPTS_1020.find(s => s.id === chosenScriptId)?.name || "selected script");
-        msg.textContent = `Showing "${{nameVal}}" in ${{modeLabel}} across backgrounds (${{currentOffset + 1}}–${{currentOffset + slice.length}} of ${{CALLIGRAPHY_DB.length}}).`;
-      }}
-    }}
+        msg.textContent = `Showing "${nameVal}" in ${modeLabel} across backgrounds (${currentOffset + 1}–${currentOffset + slice.length} of ${CALLIGRAPHY_DB.length}).`;
+      }
+    }
 
-    function downloadArt(cardIdx, fmt) {{
-      const card = document.querySelector(`.card[data-card="${{cardIdx}}"]`);
+    function downloadArt(cardIdx, fmt) {
+      const card = document.querySelector(`.card[data-card="${cardIdx}"]`);
       if (!card) return;
       const svgEl = card.querySelector("svg");
       if (!svgEl) return;
@@ -536,47 +526,47 @@ html_code = f"""<!DOCTYPE html>
       const slug = rawName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "calligraphy";
 
       let svgStr = new XMLSerializer().serializeToString(svgEl);
-      if (!svgStr.includes('xmlns="http://www.w3.org/2000/svg"')) {{
+      if (!svgStr.includes('xmlns="http://www.w3.org/2000/svg"')) {
         svgStr = svgStr.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-      }}
+      }
 
-      if (fmt === "svg") {{
-        triggerDownload(new Blob([svgStr], {{ type: "image/svg+xml;charset=utf-8" }}), `${{slug}}-calligraphy.svg`);
+      if (fmt === "svg") {
+        triggerDownload(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }), `${slug}-calligraphy.svg`);
         return;
-      }}
+      }
 
       const img = new Image();
-      const url = URL.createObjectURL(new Blob([svgStr], {{ type: "image/svg+xml;charset=utf-8" }}));
+      const url = URL.createObjectURL(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }));
 
-      img.onload = function() {{
+      img.onload = function() {
         const canvas = document.createElement("canvas");
         canvas.width = 1600;
         canvas.height = 1120;
         const ctx = canvas.getContext("2d");
 
-        if (fmt === "jpg") {{
+        if (fmt === "jpg") {
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }}
+        }
 
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
 
-        const mimeMap = {{
+        const mimeMap = {
           png: "image/png",
           jpg: "image/jpeg",
           webp: "image/webp"
-        }};
+        };
 
-        canvas.toBlob(blob => {{
-          if (blob) triggerDownload(blob, `${{slug}}-calligraphy.${{fmt}}`);
-        }}, mimeMap[fmt] || "image/png", 0.96);
-      }};
+        canvas.toBlob(blob => {
+          if (blob) triggerDownload(blob, `${slug}-calligraphy.${fmt}`);
+        }, mimeMap[fmt] || "image/png", 0.96);
+      };
 
       img.src = url;
-    }}
+    }
 
-    function triggerDownload(blob, filename) {{
+    function triggerDownload(blob, filename) {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = filename;
@@ -584,40 +574,46 @@ html_code = f"""<!DOCTYPE html>
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(a.href), 1200);
-    }}
+    }
 
-    document.addEventListener("DOMContentLoaded", function() {{
+    document.addEventListener("DOMContentLoaded", function() {
       populateScriptsDropdown();
 
       document.getElementById("createCalBtn")?.addEventListener("click", () => renderCalligraphy(true));
       document.getElementById("scriptSelect")?.addEventListener("change", () => renderCalligraphy(true));
-      document.getElementById("loadMoreBtn")?.addEventListener("click", () => {{
+      document.getElementById("loadMoreBtn")?.addEventListener("click", () => {
         currentOffset += PAGE_SIZE;
         renderCalligraphy(false);
-        window.scrollTo({{ top: 180, behavior: "smooth" }});
-      }});
-      document.getElementById("userName")?.addEventListener("keydown", function(e) {{
-        if (e.key === "Enter") {{
+        window.scrollTo({ top: 180, behavior: "smooth" });
+      });
+      document.getElementById("userName")?.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
           e.preventDefault();
           renderCalligraphy(true);
-        }}
-      }});
-      document.getElementById("calGrid")?.addEventListener("click", function(e) {{
+        }
+      });
+      document.getElementById("calGrid")?.addEventListener("click", function(e) {
         const btn = e.target.closest(".dl-btn");
         if (!btn) return;
         downloadArt(btn.getAttribute("data-idx"), btn.getAttribute("data-fmt"));
-      }});
+      });
 
-      if (document.fonts && document.fonts.ready) {{
+      if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => renderCalligraphy(true));
-      }} else {{
+      } else {
         renderCalligraphy(true);
-      }}
-    }});
+      }
+    });
   </script>
 </body>
 </html>
 """
+
+html_code = (
+    html_template
+    .replace("__EMBEDDED_DB__", embedded_db_json)
+    .replace("__SCRIPTS_1020__", scripts_meta_json)
+)
 
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(html_code)
